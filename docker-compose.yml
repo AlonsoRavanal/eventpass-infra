@@ -1,0 +1,157 @@
+services:
+  mysql-usuarios:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: usuariosdb
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql-usuarios-data:/var/lib/mysql
+    networks:
+      - eventpass-network
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD"
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  usuarios:
+    build:
+      context: ./ep-ms-java-autenticacion-usuarios
+    image: eventpass-usuarios:1.0
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EVENTPASS_JWT_SECRET: ${EVENTPASS_JWT_SECRET}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      mysql-usuarios:
+        condition: service_healthy
+    networks:
+      - eventpass-network
+
+  mysql-eventos:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: eventosdb
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql-eventos-data:/var/lib/mysql
+    networks:
+      - eventpass-network
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD"
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  eventos:
+    build:
+      context: ./ep-ms-java-eventos
+    image: eventpass-eventos:1.0
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      mysql-eventos:
+        condition: service_healthy
+    networks:
+      - eventpass-network
+
+  mysql-ordenes:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ordenesdb
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql-ordenes-data:/var/lib/mysql
+    networks:
+      - eventpass-network
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD"
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  ordenes:
+    build:
+      context: ./ep-ms-java-ordenes
+    image: eventpass-ordenes:1.0
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ORDENES_SQS_QUEUE_URL: ${ORDENES_SQS_QUEUE_URL}
+      AWS_REGION: ${AWS_REGION}
+    depends_on:
+      mysql-ordenes:
+        condition: service_healthy
+    networks:
+      - eventpass-network
+
+  mysql-tickets:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ticketsdb
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql-tickets-data:/var/lib/mysql
+    networks:
+      - eventpass-network
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD"
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  tickets:
+    build:
+      context: ./ep-ms-java-tickets
+    image: eventpass-tickets:1.0
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      mysql-tickets:
+        condition: service_healthy
+    networks:
+      - eventpass-network
+
+volumes:
+  mysql-usuarios-data:
+  mysql-eventos-data:
+  mysql-ordenes-data:
+  mysql-tickets-data:
+
+networks:
+  eventpass-network:
+    driver: bridge

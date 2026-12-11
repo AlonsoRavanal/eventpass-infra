@@ -1,0 +1,18 @@
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Claves y credenciales
+*.pem
+*.key
+*.p12
+
+# Imagenes Docker exportadas
+*.tar
+*.tar.gz
+
+# Archivos temporales
+*.log
+.idea/
+.vscode/

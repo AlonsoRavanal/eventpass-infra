@@ -428,6 +428,37 @@ Los volúmenes locales no se eliminan automáticamente con este comando. No borr
 
 El repositorio incluye el código fuente de la función `eventpass-procesar-ordenes`, que implementa el procesamiento serverless asociado al flujo de Órdenes.
 
+### Validación de órdenes
+
+La función Lambda valida los mensajes recibidos desde Amazon SQS antes de registrar una orden como procesada.
+
+Las validaciones implementadas incluyen:
+
+- Formato JSON válido.
+- Tipo de evento `ORDEN_REGISTRADA`.
+- Identificador UUID del evento.
+- Existencia del objeto `orden`.
+- ID de la orden obligatorio y positivo.
+- ID del comprador obligatorio y positivo.
+- ID del evento obligatorio y positivo.
+- Cantidad de entradas entera y mayor que cero.
+
+Si los datos son válidos, Lambda registra el procesamiento exitoso en Amazon CloudWatch. En caso contrario, registra el motivo del rechazo sin marcar la orden como procesada.
+
+Los mensajes inválidos se descartan de manera controlada, sin interrumpir el procesamiento de los demás mensajes.
+
+#### Resultados de las pruebas
+
+| Prueba | Resultado |
+|---|---|
+| Orden válida mediante prueba manual | Aprobada |
+| ID de orden igual a cero | Rechazada correctamente |
+| Cantidad igual a cero | Rechazada correctamente |
+| Orden válida enviada desde SQS | Aprobada |
+| Orden con cantidad negativa enviada desde SQS | Rechazada correctamente |
+
+Las pruebas de integración fueron realizadas el 11 de diciembre de 2026 y sus resultados fueron comprobados mediante los registros de Amazon CloudWatch.
+
 ### Funcionamiento
 
 El microservicio de Órdenes actúa como productor de mensajes. Al registrar una orden, el flujo implementado contempla:
